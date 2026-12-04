@@ -329,12 +329,16 @@ class KNIMEWorkflowExecutorNodeModel(
         )
       }
 
+      // Keep the files of each execution apart: a results folder and a working folder per execution
+      val nodeExecution = executionContext.nodeExecution
+      val resultsLocation = KnimeExecutionFolders.resultsLocation(outputLocation = outputLocation, nodeExecution = nodeExecution)
+
       LOGGER.info("Configuration: workflowLocation=$workflowLocation, timeout=$timeoutSeconds")
-      LOGGER.info("Results will be stored at: $outputLocation")
+      LOGGER.info("Results will be stored at: $resultsLocation")
 
       // Create temporary workspace (always use system temp, not user-configurable)
       val baseWorkspaceDir = File(System.getProperty("java.io.tmpdir"))
-      val tempDir = File(baseWorkspaceDir, "knime_workspace_${UUID.randomUUID()}")
+      val tempDir = KnimeExecutionFolders.workingFolder(tempBaseDir = baseWorkspaceDir, nodeExecution = nodeExecution)
       tempDir.mkdirs()
 
       LOGGER.info("Created temp workspace: ${tempDir.absolutePath}")
@@ -447,14 +451,14 @@ class KNIMEWorkflowExecutorNodeModel(
         // Upload result (70-90%)
         reportStageProgress(
           progressPercentage = 70,
-          message = "Uploading results to: $outputLocation",
+          message = "Uploading results to: $resultsLocation",
           downloadStage = StageStatus.COMPLETED,
           executeStage = StageStatus.COMPLETED,
           uploadStage = StageStatus.IN_PROGRESS,
           cleanupStage = StageStatus.PENDING
         )
-        LOGGER.info("Uploading workflow to: $outputLocation")
-        val destinationPath = uploadWorkflow(workflowSource, outputLocation)
+        LOGGER.info("Uploading workflow to: $resultsLocation")
+        val destinationPath = uploadWorkflow(sourceFile = workflowSource, location = resultsLocation)
         nodeOutputWriter.createOutputPortWriter("destinationPath").use { writer ->
           writer.write(0L, mapOf("destinationPath" to destinationPath))
         }

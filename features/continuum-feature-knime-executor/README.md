@@ -25,7 +25,7 @@ A standalone Gradle feature module containing **1 production-ready node** for ex
 1. **Download** KNIME `.knwf` workflow files from remote locations
 2. **Execute** workflows using KNIME's batch executor
 3. **Capture** execution results with detailed logging
-4. **Upload** executed workflows to configured output locations
+4. **Upload** executed workflows to configured output locations, one folder per execution (`<results location>/<workflowId>/<nodeId>/<execution folder>/`; never cleaned up by the node, operators manage that disk)
 5. **Cleanup** temporary resources (optional)
 
 Ships as a Spring Boot worker component that auto-registers with Temporal for durable, fault-tolerant execution.
