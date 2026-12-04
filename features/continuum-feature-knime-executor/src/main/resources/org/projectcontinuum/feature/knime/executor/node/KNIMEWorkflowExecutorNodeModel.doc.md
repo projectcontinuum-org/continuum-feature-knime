@@ -32,7 +32,7 @@ Use this node when you need to run KNIME workflows as part of a larger automated
 ### Output Ports
 | Port | Type | Format | Description |
 |------|------|--------|-------------|
-| destinationPath | Table | text/plain | Single-row table with the absolute path of the executed `.knwf` file at its final destination |
+| destinationPath | Table | text/plain | Single-row table with the absolute path of the executed `.knwf` file at its final destination: `<results location>/<workflowId>/<nodeId>/<execution folder>/<file>.knwf`, a new folder for every execution |
 
 ### Properties
 
@@ -43,7 +43,7 @@ Use this node when you need to run KNIME workflows as part of a larger automated
 | **Reset Workflow Before Execution** | No | Clears node outputs before running (default: off) — useful when re-running a workflow that previously left nodes with cached outputs |
 | **Workflow Credentials** | No | Login/password credentials injected at runtime into KNIME Workflow Credentials configured in the workflow itself — each entry matches a KNIME-side credential name to a Continuum stored credential |
 
-**Note:** Results are automatically stored in the worker's configured results location. Temporary files are automatically cleaned up after upload to conserve disk space.
+**Note:** Results are automatically stored in the worker's configured results location, in a folder of their own for every execution (run, retry or loop iteration), so earlier results are never overwritten. The node does not delete these folders; your administrator manages that disk. Temporary files are automatically cleaned up after upload to conserve disk space.
 
 **Common Configuration:**
 ```json
