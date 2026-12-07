@@ -9,6 +9,8 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import org.projectcontinuum.core.commons.model.ContinuumWorkflowModel
+import org.projectcontinuum.core.commons.model.WORKFLOW_SUPPORTED_VERSION_MAX
 import org.projectcontinuum.core.knime.scheduler.client.CreateWorkflowScheduleApiRequest
 import org.projectcontinuum.core.knime.scheduler.client.WorkflowScheduleApiClient
 import org.projectcontinuum.core.knime.scheduler.client.WorkflowScheduleApiResponse
@@ -35,7 +37,6 @@ class KnimeWorkflowScheduleServiceTest {
   private fun knimeApiResponse(scheduleId: UUID, knimeWorkflowId: UUID, paused: Boolean = false): WorkflowScheduleApiResponse {
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "$publicBaseUrl/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "$publicBaseUrl/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
@@ -127,8 +128,10 @@ class KnimeWorkflowScheduleServiceTest {
   fun `listSchedules filters out non-KNIME-shaped schedules`() {
     val knimeWorkflowId = UUID.randomUUID()
     val nonKnimeResponse = knimeApiResponse(UUID.randomUUID(), knimeWorkflowId).copy(
-      continuumWorkflowModel = org.projectcontinuum.core.commons.model.ContinuumWorkflowModel(
-        id = "wf-2", name = "Generic workflow", nodes = emptyList()
+      continuumWorkflowModel = ContinuumWorkflowModel(
+        version = WORKFLOW_SUPPORTED_VERSION_MAX,
+        name = "Generic workflow",
+        nodes = emptyList()
       )
     )
     val knimeResponse = knimeApiResponse(UUID.randomUUID(), knimeWorkflowId)

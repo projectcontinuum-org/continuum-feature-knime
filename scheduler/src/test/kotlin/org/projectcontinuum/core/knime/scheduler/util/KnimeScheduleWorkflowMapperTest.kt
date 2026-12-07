@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.projectcontinuum.core.commons.model.ContinuumWorkflowModel
+import org.projectcontinuum.core.commons.model.WORKFLOW_SUPPORTED_VERSION_MAX
+import org.projectcontinuum.core.commons.validation.NodeIdRule
 import org.projectcontinuum.core.knime.scheduler.model.KnimeWorkflowCredentialRef
 import org.projectcontinuum.core.knime.scheduler.model.KnimeWorkflowVariable
+import tools.jackson.databind.JsonNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.UUID
 
 class KnimeScheduleWorkflowMapperTest {
@@ -20,7 +24,6 @@ class KnimeScheduleWorkflowMapperTest {
 
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = contentUrl,
       executionUploadUrl = executionUploadUrl,
       resetWorkflow = true,
@@ -42,7 +45,6 @@ class KnimeScheduleWorkflowMapperTest {
 
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
@@ -66,16 +68,14 @@ class KnimeScheduleWorkflowMapperTest {
     val knimeWorkflowId = UUID.randomUUID()
     val knimeModel = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
       timeoutSeconds = 300
     )
-    val genericModel = ContinuumWorkflowModel(id = "wf-2", name = "Generic workflow", nodes = emptyList())
 
-    assertTrue(KnimeScheduleWorkflowMapper.isKnimeExecutorWorkflow(knimeModel))
-    assertFalse(KnimeScheduleWorkflowMapper.isKnimeExecutorWorkflow(genericModel))
+    assertTrue(KnimeScheduleWorkflowMapper.isKnimeExecutorWorkflow(model = knimeModel))
+    assertFalse(KnimeScheduleWorkflowMapper.isKnimeExecutorWorkflow(model = genericWorkflowModel()))
   }
 
   @Test
@@ -83,21 +83,18 @@ class KnimeScheduleWorkflowMapperTest {
     val knimeWorkflowId = UUID.randomUUID()
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
       timeoutSeconds = 300
     )
 
-    assertEquals(knimeWorkflowId, KnimeScheduleWorkflowMapper.extractKnimeWorkflowId(model))
+    assertEquals(knimeWorkflowId, KnimeScheduleWorkflowMapper.extractKnimeWorkflowId(model = model))
   }
 
   @Test
   fun `extractKnimeWorkflowId returns null for a non-KNIME workflow`() {
-    val genericModel = ContinuumWorkflowModel(id = "wf-2", name = "Generic workflow", nodes = emptyList())
-
-    assertNull(KnimeScheduleWorkflowMapper.extractKnimeWorkflowId(genericModel))
+    assertNull(KnimeScheduleWorkflowMapper.extractKnimeWorkflowId(model = genericWorkflowModel()))
   }
 
   @Test
@@ -105,7 +102,6 @@ class KnimeScheduleWorkflowMapperTest {
     val knimeWorkflowId = UUID.randomUUID()
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = true,
@@ -118,7 +114,7 @@ class KnimeScheduleWorkflowMapperTest {
 
   @Test
   fun `extractResetWorkflow and extractTimeoutSeconds fall back to defaults for a non-KNIME workflow`() {
-    val genericModel = ContinuumWorkflowModel(id = "wf-2", name = "Generic workflow", nodes = emptyList())
+    val genericModel = genericWorkflowModel()
 
     assertFalse(KnimeScheduleWorkflowMapper.extractResetWorkflow(genericModel))
     assertEquals(300L, KnimeScheduleWorkflowMapper.extractTimeoutSeconds(genericModel))
@@ -132,7 +128,6 @@ class KnimeScheduleWorkflowMapperTest {
 
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
@@ -150,17 +145,66 @@ class KnimeScheduleWorkflowMapperTest {
     val knimeWorkflowId = UUID.randomUUID()
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = "Nightly run",
-      knimeWorkflowId = knimeWorkflowId,
       contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
       executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
       resetWorkflow = false,
       timeoutSeconds = 300
     )
-    val genericModel = ContinuumWorkflowModel(id = "wf-2", name = "Generic workflow", nodes = emptyList())
+    val genericModel = genericWorkflowModel()
 
     assertTrue(KnimeScheduleWorkflowMapper.extractWorkflowVariables(model).isEmpty())
     assertTrue(KnimeScheduleWorkflowMapper.extractWorkflowCredentials(model).isEmpty())
     assertTrue(KnimeScheduleWorkflowMapper.extractWorkflowVariables(genericModel).isEmpty())
     assertTrue(KnimeScheduleWorkflowMapper.extractWorkflowCredentials(genericModel).isEmpty())
   }
+
+  @Test
+  fun `toWorkflowModel stamps the supported workflow format version and has no workflow id`() {
+    // Given a KNIME schedule workflow built by the mapper
+    val knimeWorkflowId = UUID.randomUUID()
+
+    // When the mapper builds it
+    val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
+      name = "Nightly run",
+      contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
+      executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
+      resetWorkflow = false,
+      timeoutSeconds = 300
+    )
+
+    // Then it declares the format version the api-server accepts, and its JSON has no workflow-level "id"
+    assertEquals(WORKFLOW_SUPPORTED_VERSION_MAX, model.version)
+    val json = jacksonObjectMapper().valueToTree<JsonNode>(model)
+    assertFalse(json.has("id"))
+    assertEquals(WORKFLOW_SUPPORTED_VERSION_MAX, json.get("version").asInt())
+  }
+
+  @Test
+  fun `toWorkflowModel gives the node an id the api-server accepts and keeps the KNIME workflow id in the content URL`() {
+    // Given a KNIME workflow with a UUID id (which contains dashes and is therefore not a valid node id)
+    val knimeWorkflowId = UUID.randomUUID()
+
+    // When the mapper builds the schedule workflow
+    val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
+      name = "Nightly run",
+      contentUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/content",
+      executionUploadUrl = "http://localhost:8085/api/v1/knime-workflows/$knimeWorkflowId/executions",
+      resetWorkflow = false,
+      timeoutSeconds = 300
+    )
+
+    // Then the node id follows the platform's node-id rule (the api-server rejects the schedule otherwise) ...
+    val nodeId = model.nodes.single().id
+    assertEquals(KnimeScheduleWorkflowMapper.KNIME_EXECUTOR_NODE_ID, nodeId)
+    assertTrue(NodeIdRule.isValid(nodeId = nodeId), "node id '$nodeId' must follow ${NodeIdRule.PATTERN_TEXT}")
+    // ... and the KNIME workflow is still found through the content URL, not through the node id
+    assertEquals(knimeWorkflowId, KnimeScheduleWorkflowMapper.extractKnimeWorkflowId(model = model))
+  }
+
+  /** A minimal non-KNIME workflow: no executor node, so every KNIME extract helper must fall back to its default. */
+  private fun genericWorkflowModel(): ContinuumWorkflowModel = ContinuumWorkflowModel(
+    version = WORKFLOW_SUPPORTED_VERSION_MAX,
+    name = "Generic workflow",
+    nodes = emptyList()
+  )
 }

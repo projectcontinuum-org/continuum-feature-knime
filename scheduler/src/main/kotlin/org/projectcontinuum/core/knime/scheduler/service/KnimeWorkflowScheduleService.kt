@@ -35,7 +35,6 @@ class KnimeWorkflowScheduleService(
     val executionUploadUrl = "$publicBaseUrl/api/v1/knime-workflows/${request.knimeWorkflowId}/executions"
     val model = KnimeScheduleWorkflowMapper.toWorkflowModel(
       name = request.name,
-      knimeWorkflowId = request.knimeWorkflowId,
       contentUrl = contentUrl,
       executionUploadUrl = executionUploadUrl,
       resetWorkflow = request.resetWorkflow,

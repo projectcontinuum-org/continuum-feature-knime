@@ -1,6 +1,7 @@
 package org.projectcontinuum.core.knime.scheduler.util
 
 import org.projectcontinuum.core.commons.model.ContinuumWorkflowModel
+import org.projectcontinuum.core.commons.model.WORKFLOW_SUPPORTED_VERSION_MAX
 import org.projectcontinuum.core.knime.scheduler.model.KnimeWorkflowCredentialRef
 import org.projectcontinuum.core.knime.scheduler.model.KnimeWorkflowVariable
 import java.util.UUID
@@ -18,6 +19,14 @@ import java.util.UUID
  * api-server's node registry, which is keyed by `nodeModel`.
  */
 object KnimeScheduleWorkflowMapper {
+
+  /**
+   * The id of the schedule workflow's single node. A node id must match `^[A-Za-z0-9_]{1,64}$` (the api-server
+   * rejects the whole schedule otherwise, and the worker uses it as a folder name), so the KNIME workflow's UUID,
+   * which contains dashes, cannot be used. The KNIME workflow itself is identified by the content URL in the
+   * node's properties (see [extractKnimeWorkflowId]), not by this id.
+   */
+  const val KNIME_EXECUTOR_NODE_ID = "knime_executor"
 
   const val KNIME_EXECUTOR_NODE_MODEL =
     "org.projectcontinuum.feature.knime.executor.node.KNIMEWorkflowExecutorNodeModel"
@@ -183,7 +192,6 @@ object KnimeScheduleWorkflowMapper {
 
   fun toWorkflowModel(
     name: String,
-    knimeWorkflowId: UUID,
     contentUrl: String,
     executionUploadUrl: String,
     resetWorkflow: Boolean,
@@ -193,7 +201,7 @@ object KnimeScheduleWorkflowMapper {
   ): ContinuumWorkflowModel {
     val position = ContinuumWorkflowModel.Position(0.0, 0.0)
     val node = ContinuumWorkflowModel.Node(
-      id = knimeWorkflowId.toString(),
+      id = KNIME_EXECUTOR_NODE_ID,
       type = "BaseNode",
       position = position,
       positionAbsolute = position,
@@ -226,7 +234,9 @@ object KnimeScheduleWorkflowMapper {
         propertiesUISchema = KNIME_EXECUTOR_PROPERTIES_UI_SCHEMA
       )
     )
-    return ContinuumWorkflowModel(id = knimeWorkflowId.toString(), name = name, nodes = listOf(node))
+    // The api-server assigns the run and schedule ids itself; the workflow only declares the file-format version
+    // it was written for, which the api-server checks before it saves or schedules anything.
+    return ContinuumWorkflowModel(version = WORKFLOW_SUPPORTED_VERSION_MAX, name = name, nodes = listOf(node))
   }
 
   fun isKnimeExecutorWorkflow(model: ContinuumWorkflowModel): Boolean =
