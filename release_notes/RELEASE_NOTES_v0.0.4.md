@@ -4,6 +4,9 @@ Built against `continuumPlatformVersion=0.0.23`.
 
 ## Highlights
 
+- CONTNM-203: The repository moves to Java 25, Gradle 9.9.4 and Kotlin 2.4.21. The scheduler is built for Java 25 on Spring Boot 4.2.0 with jib 3.5.5 and the `eclipse-temurin:25-jre` base image; its Temporal BOM is 1.42.0 (was 1.28.0) and `protobuf-java` stays on 3.25.8 like the platform; CI sets up JDK 25 in `generic-module-builder.yml` and `on-release.yml`.
+- CONTNM-203: The KNIME base image (`base-image/VERSION` is now `r-5.12.0-114-jre25-1`) carries a Temurin 25 JRE for the worker (the build check asserts `version "25.`); KNIME still starts with its own bundled JRE. The target-installer stage builds with `gradle:9.9-jdk25-noble` and Kotlin 2.4.21 and still produces Java 17 bytecode.
+
 ### Every execution of the KNIME Workflow Executor keeps its results in its own folder
 
 The platform now gives every attempt of a node (first run, retry, loop iteration) its own execution folder and tells the node about it (`ExecutionContext.nodeExecution`, new in `continuum-commons` 0.0.23). The KNIME Workflow Executor uses it to keep the files of different executions apart:
@@ -15,6 +18,9 @@ The platform now gives every attempt of a node (first run, retry, loop iteration
 - A relative results location (for example `KNIME_RESULTS_OUTPUT=results`) now works when a worker runs the node: it is resolved to an absolute path against the worker's working directory. Before, it failed the node with "Unsupported output location format", and it still does when the node runs without execution information.
 
 ## Upgrade notes
+
+- CONTNM-203: Platform 0.0.23 needs JDK 25 and Gradle 9.x; a build still on Gradle 8.14 / JDK 21 must stay on platform 0.0.22 or earlier. Migration checklist: JDK 25, Gradle 9.x wrapper, Kotlin 2.4.21, base image `eclipse-temurin:25-jre`, `setup-java` 25 in CI, `continuumPlatformVersion` 0.0.23.
+- CONTNM-203: Publish the base image `r-5.12.0-114-jre25-1` (`build-base-image.yml`) before releasing the worker image, and run a KNIME node on the new worker to confirm the Java 25 worker JRE works next to KNIME's own JRE.
 
 - Built against a `continuum-commons` where a workflow has no `id` and carries a required format `version`. The KNIME schedule workflow the scheduler sends to the api-server is stamped `version: 1` and has no `id`. Schedules created before this change hold a workflow without `version` (and a node id that is a UUID) and cannot be used any more: delete them (or clear the api-server's schedules) and create them again.
 - The node never deletes results folders: one folder per execution accumulates under the results location. Operators manage that disk (for example with a periodic clean-up of old folders).

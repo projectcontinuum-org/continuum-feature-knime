@@ -5,10 +5,10 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/License-Apache_2.0-green" alt="License: Apache 2.0">
-  <img src="https://img.shields.io/badge/Kotlin-2.1-blue?logo=kotlin&logoColor=white" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.4-green?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-blue?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.2.0-green?logo=springboot&logoColor=white" alt="Spring Boot">
   <img src="https://img.shields.io/badge/KNIME-5.x-orange" alt="KNIME 5">
-  <img src="https://img.shields.io/badge/JDK-21-red" alt="JDK 21">
+  <img src="https://img.shields.io/badge/JDK-25-red" alt="JDK 25">
 </div>
 
 ---
@@ -24,12 +24,12 @@
 | [`features/continuum-feature-knime-executor`](features/continuum-feature-knime-executor) | The **KNIME Workflow Executor** node: downloads a `.knwf` file, runs it with KNIME's batch executor, captures the logs and uploads the executed workflow. See its [README](features/continuum-feature-knime-executor/README.md) for configuration and usage. |
 | [`worker`](worker) | Spring Boot worker that bundles the executor feature and registers it with Temporal. Published as `projectcontinuum/continuum-feature-knime`. |
 | [`scheduler`](scheduler) | REST service for storing KNIME workflows in S3 or MinIO (`/api/v1/knime-workflows`) and scheduling them (`/api/v1/knime-workflow-schedules`), with a small web UI. Published as `projectcontinuum/continuum-knime-scheduler`. |
-| [`base-image`](base-image) | Docker base image with KNIME Analytics Platform, extra KNIME extensions and a separate Temurin 21 runtime for the worker. Published as `projectcontinuum/continuum-feature-knime-base`. |
+| [`base-image`](base-image) | Docker base image with KNIME Analytics Platform, extra KNIME extensions and a separate Temurin 25 runtime for the worker. Published as `projectcontinuum/continuum-feature-knime-base`. |
 | [`charts`](charts) | Helm chart for deploying the worker and scheduler on Kubernetes. |
 
 ## Prerequisites
 
-- **JDK 21** ([Eclipse Temurin](https://adoptium.net/) recommended)
+- **JDK 25** ([Eclipse Temurin](https://adoptium.net/) recommended)
 - **Docker**, to build the base image and run the platform locally
 - A running Continuum platform. The quickest way is [continuum-local-setup](https://github.com/projectcontinuum-org/continuum-local-setup).
 
@@ -48,6 +48,8 @@ cd continuum-feature-knime
 ```
 
 The KNIME base image is published for `linux/amd64` only. On Apple Silicon, build it with `docker buildx build --platform linux/amd64`. The `base-image/Dockerfile` header explains how to do this, including how to pass a corporate root CA when building behind a TLS-intercepting proxy.
+
+The worker runs on a Java 25 JRE inside the base image, while KNIME keeps its own bundled JRE. The base image tag in `base-image/VERSION` (`r-5.12.0-114-jre25-1`) must be built and published (`.github/workflows/build-base-image.yml`) before `:worker:jib` can push a worker image that uses it. Build the full image once per release and check that a KNIME node runs in the worker before publishing the worker.
 
 ## Deployment
 

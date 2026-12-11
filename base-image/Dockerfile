@@ -2,9 +2,9 @@
 #
 # Base image for the continuum-feature-knime worker.
 #
-# KNIME Analytics Platform (knime-lts-full) + extra KNIME extensions + a dedicated Temurin 21 JRE for
+# KNIME Analytics Platform (knime-lts-full) + extra KNIME extensions + a dedicated Temurin 25 JRE for
 # the Spring Boot worker. The two runtimes are kept separate:
-#   - Worker JVM  -> /opt/java/openjdk (Temurin 21), on PATH so Jib's `java` entrypoint resolves to it
+#   - Worker JVM  -> /opt/java/openjdk (Temurin 25), on PATH so Jib's `java` entrypoint resolves to it
 #   - KNIME JVM   -> KNIME's bundled JRE, pinned via `-vm` in knime.ini (left untouched)
 #
 # knime-lts-full is published for linux/amd64 only. On Apple Silicon build with:
@@ -21,10 +21,12 @@
 # by digest (the tag is kept for readability only) and the .target files pin extension versions.
 # Any change in base-image/ must come with a bump of base-image/VERSION — the published tag.
 
-FROM eclipse-temurin:21-jre-noble@sha256:35501d3f93173b420ac9001658eb68157e813316b865087e345c187fca422c4c AS jre
+FROM eclipse-temurin:25-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd AS jre
 
 # Compiles knime-target-installer (installs the units of PDE .target files via KNIME's p2 director).
-FROM gradle:8.14.3-jdk21-noble@sha256:21bd311ed01360c189b8870c6b6e988199ff10f72d445d02fb39d3cff9da91d7 AS target-installer
+# Gradle 9.9 on JDK 25 (the Gradle image only publishes a floating 9.9 tag for JDK 25 Noble); the installer's
+# bytecode still targets Java 17 because it runs on KNIME's bundled JRE.
+FROM gradle:9.9-jdk25-noble@sha256:4de4eebdeeaa58e2205e7705caa5260132b246b08ec70f3b154040e0c9a5a59e AS target-installer
 COPY --chmod=0755 with-extra-ca.sh /usr/local/bin/with-extra-ca
 COPY knime-target-installer /src
 RUN --mount=type=secret,id=extra_ca,mode=0444 with-extra-ca "${JAVA_HOME}" gradle -p /src build --no-daemon
@@ -57,11 +59,11 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 COPY --from=jre /opt/java/openjdk ${JAVA_HOME}
 
-# Fail the build if KNIME_VERSION doesn't match the KNIME install, the worker JRE isn't 21,
+# Fail the build if KNIME_VERSION doesn't match the KNIME install, the worker JRE isn't 25,
 # or KNIME no longer launches with its own bundled JRE.
 RUN set -eux; \
     ls -d "${KNIME_HOME}/plugins/org.knime.core_${KNIME_VERSION}."* > /dev/null; \
-    java -version 2>&1 | grep -q 'version "21\.'; \
+    java -version 2>&1 | grep -q 'version "25\.'; \
     grep -A1 '^-vm$' "${KNIME_HOME}/knime.ini" | tail -n1 | grep -q 'org.knime.binary.jre'; \
     test -x "${KNIME_HOME}/knime"
 

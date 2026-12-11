@@ -4,9 +4,9 @@ plugins {
     kotlin("jvm")
     kotlin("plugin.spring")
     kotlin("plugin.jpa")
-    id("org.springframework.boot") version "4.0.6"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
-    id("com.google.cloud.tools.jib") version "3.4.4"
+    id("com.google.cloud.tools.jib") version "3.5.5"
     id("com.github.node-gradle.node") version "3.2.1"
 }
 
@@ -18,7 +18,7 @@ val continuumPlatformVersion = property("continuumPlatformVersion").toString()
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -59,9 +59,14 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// Keep protobuf-java on 3.25.x. The Spring Boot BOM manages protobuf-java 4.x, but Temporal and continuum-commons
+// are built against 3.25.x. The dependency-management plugin reads this property when it imports the Boot BOM,
+// so it has to be set before the imports block below.
+extra["protobuf-java.version"] = "3.25.8"
+
 dependencyManagement {
     imports {
-        mavenBom("io.temporal:temporal-bom:1.28.0")
+        mavenBom("io.temporal:temporal-bom:1.42.0")
         mavenBom("software.amazon.awssdk:bom:2.30.7")
     }
 }
@@ -78,7 +83,7 @@ tasks.withType<Test> {
 
 jib {
     from {
-        image = "eclipse-temurin:21-jre"
+        image = "eclipse-temurin:25-jre"
     }
 
     to {
