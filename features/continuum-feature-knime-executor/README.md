@@ -4,10 +4,10 @@
 </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Kotlin-2.1.0-blue?logo=kotlin&logoColor=white" alt="Kotlin">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.4-green?logo=springboot&logoColor=white" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-blue?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.2.0-green?logo=springboot&logoColor=white" alt="Spring Boot">
   <img src="https://img.shields.io/badge/KNIME-5.0+-orange" alt="KNIME 5.0+">
-  <img src="https://img.shields.io/badge/JDK-21-red" alt="JDK 21">
+  <img src="https://img.shields.io/badge/JDK-25-red" alt="JDK 25">
 </div>
 
 ---
@@ -58,7 +58,7 @@ implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.18.2")
 
 **Runtime Requirements:**
 - KNIME 5.0+ installed and in PATH (or configured via `KNIME_HOME`)
-- Java 21+ (JVM runtime)
+- Java 25 (JVM runtime)
 - Temporary disk space for workflow download and execution
 
 **Test Dependencies:**
