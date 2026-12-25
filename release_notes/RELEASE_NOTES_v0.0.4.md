@@ -36,6 +36,7 @@ The platform now gives every attempt of a node (first run, retry, loop iteration
 
 ### continuum-feature-knime-executor
 
+- The executor no longer declares a direct `com.fasterxml.jackson.module:jackson-module-kotlin` dependency. Its source uses Jackson 3 (`tools.jackson`), and Jackson 2 already reaches it transitively through the platform worker starter and the Temporal SDK, so the pin was unnecessary. It is removed from `features/continuum-feature-knime-executor/build.gradle.kts`.
 - New `node.KnimeExecutionFolders` (pure): the results location and the working folder of one execution. `KNIMEWorkflowExecutorNodeModel.execute` only delegates to it.
 - Tests: `KnimeExecutionFoldersTest` (with and without execution information, escape refused, scheduled workflow id with `:`, `s3://` locations) and `KNIMEWorkflowExecutorNodeModelTest` (two executions write two files that both exist, working folders deleted on success and failure, the earlier location without execution information).
 

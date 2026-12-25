@@ -14,9 +14,6 @@ continuum {
 }
 
 dependencies {
-    // Jackson Kotlin module
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.18.2")
-
     // JSON schema validation (required by ValidationHelper in continuum-commons)
     implementation("com.networknt:json-schema-validator:3.0.0")
 
