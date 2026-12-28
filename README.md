@@ -33,7 +33,7 @@
 - **Docker**, to build the base image and run the platform locally
 - A running Continuum platform. The quickest way is [continuum-local-setup](https://github.com/projectcontinuum-org/continuum-local-setup).
 
-This repository builds against Continuum platform `0.0.20` (see `gradle.properties`).
+This repository builds against Continuum platform `0.0.23` (see `gradle.properties`). `protobuf-java` is inherited from the platform (4.36.2); no module pins its own version.
 
 ## Build and test
 

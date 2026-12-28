@@ -51,10 +51,9 @@ Ships as a Spring Boot worker component that auto-registers with Temporal for du
 
 ## 📦 Dependencies
 
-```kotlin
-// Jackson for JSON schema/UI schema generation
-implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.18.2")
-```
+The executor uses Jackson 3 (`tools.jackson`) for JSON, provided by the platform worker starter and Spring Boot.
+Jackson 2 reaches the executor transitively through the worker starter and the Temporal SDK, so no direct
+Jackson 2 dependency is declared here.
 
 **Runtime Requirements:**
 - KNIME 5.0+ installed and in PATH (or configured via `KNIME_HOME`)

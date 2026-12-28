@@ -59,11 +59,6 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// Keep protobuf-java on 3.25.x. The Spring Boot BOM manages protobuf-java 4.x, but Temporal and continuum-commons
-// are built against 3.25.x. The dependency-management plugin reads this property when it imports the Boot BOM,
-// so it has to be set before the imports block below.
-extra["protobuf-java.version"] = "3.25.8"
-
 dependencyManagement {
     imports {
         mavenBom("io.temporal:temporal-bom:1.42.0")
