@@ -584,8 +584,8 @@ class KNIMEWorkflowExecutorNodeModelTest {
         )
       }
 
-      assertTrue(thrown.message!!.contains("missing-credential"))
-      assertTrue(thrown.message!!.contains("dbCred"))
+      assertTrue(actual = thrown.message.contains(other = "missing-credential"))
+      assertTrue(actual = thrown.message.contains(other = "dbCred"))
     } finally {
       sourceWorkflow.delete()
     }

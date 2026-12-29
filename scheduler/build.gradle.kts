@@ -74,6 +74,9 @@ kotlin {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // The test-JVM flags (native access, dynamic agent, class-data sharing) are applied once by the root
+    // build.gradle.kts through its `allprojects { tasks.withType<Test>().configureEach { jvmArgs(...) } }` block,
+    // which covers every subproject including the scheduler. No flags are repeated here so they live in one place.
 }
 
 jib {
@@ -101,7 +104,7 @@ node {
 
 val frontendDist = file("frontend/dist")
 
-val frontendInstall by tasks.registering(NpmTask::class) {
+val frontendInstall = tasks.register<NpmTask>("frontendInstall") {
     description = "Install frontend npm dependencies"
     group = "frontend"
     args.set(listOf("install"))
@@ -110,7 +113,7 @@ val frontendInstall by tasks.registering(NpmTask::class) {
     outputs.dir(file("frontend/node_modules"))
 }
 
-val frontendBuild by tasks.registering(NpmTask::class) {
+val frontendBuild = tasks.register<NpmTask>("frontendBuild") {
     description = "Build the frontend (Vite + React)"
     group = "frontend"
     dependsOn(frontendInstall)
@@ -124,7 +127,7 @@ val frontendBuild by tasks.registering(NpmTask::class) {
     outputs.dir(frontendDist)
 }
 
-val copyFrontend by tasks.registering(Copy::class) {
+val copyFrontend = tasks.register<Copy>("copyFrontend") {
     description = "Copy built frontend into Spring Boot static resources"
     group = "frontend"
     dependsOn(frontendBuild)
@@ -136,7 +139,7 @@ tasks.named("processResources") {
     dependsOn(copyFrontend)
 }
 
-val frontendClean by tasks.registering(Delete::class) {
+val frontendClean = tasks.register<Delete>("frontendClean") {
     description = "Clean frontend build output"
     group = "frontend"
     delete(frontendDist)

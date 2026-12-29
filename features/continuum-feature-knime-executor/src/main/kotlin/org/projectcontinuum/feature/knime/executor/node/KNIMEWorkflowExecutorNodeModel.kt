@@ -22,6 +22,7 @@ import org.springframework.web.util.UriUtils
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.ObjectMapper
 import java.io.File
+import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -723,7 +724,7 @@ class KNIMEWorkflowExecutorNodeModel(
 
   internal fun downloadFromHttp(url: String, destination: File, ownerId: String?) {
     try {
-      val connection = java.net.URL(url).openConnection()
+      val connection = URI.create(url).toURL().openConnection()
       if (ownerId != null) {
         connection.setRequestProperty("x-continuum-user-id", ownerId)
       }
@@ -753,7 +754,7 @@ class KNIMEWorkflowExecutorNodeModel(
    */
   internal fun uploadExecutionResult(sourceFile: File, uploadUrl: String, ownerId: String?, status: String) {
     val boundary = "----ContinuumBoundary${UUID.randomUUID()}"
-    val connection = java.net.URL(uploadUrl).openConnection() as java.net.HttpURLConnection
+    val connection = URI.create(uploadUrl).toURL().openConnection() as java.net.HttpURLConnection
     connection.requestMethod = "POST"
     connection.doOutput = true
     connection.setChunkedStreamingMode(8192)
